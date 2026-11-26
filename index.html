@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Rent Xpert CRM</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+:root {
+  --bg:#0a0a0a;--surface:#111111;--surface2:#181818;--surface3:#202020;
+  --border:#2a2a2a;--border2:#333333;
+  --fg:#f0f0f0;--fg2:#909090;--fg3:#505050;
+  --gold:#c9a84c;--gold2:#e0c068;--gold3:#f0d890;
+  --goldbg:rgba(201,168,76,0.12);--goldbdr:rgba(201,168,76,0.30);
+  --red:#e05555;--redbg:rgba(224,85,85,0.12);--redbdr:rgba(224,85,85,0.30);
+  --orange:#e0922a;--orangebg:rgba(224,146,42,0.12);
+  --blue:#6aacf0;--bluebg:rgba(106,172,240,0.10);--bluebdr:rgba(106,172,240,0.28);
+  --purple:#a070e0;--purplebg:rgba(160,112,224,0.12);
+  --green:#3ec874;--greenbg:rgba(62,200,116,0.11);--greenbdr:rgba(62,200,116,0.28);
+  --teal:#2cc4a8;--tealbg:rgba(44,196,168,0.11);--tealbdr:rgba(44,196,168,0.28);
+  --nav-h:58px;--header-h:54px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);
+  min-height:100%;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+  padding-left:max(0px,env(safe-area-inset-left,0px));
+  padding-right:max(0px,env(safe-area-inset-right,0px));}
+
+/* Header */
+.app-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  background:var(--surface);border-bottom:1px solid var(--goldbdr);
+  height:var(--header-h);padding:0 16px;
+  display:flex;align-items:center;justify-content:space-between;}
+body::before{content:"";position:fixed;inset:0 0 auto;
+  height:env(safe-area-inset-top,0px);background:var(--surface);z-index:21;}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:var(--surface3);
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--goldbdr);flex-shrink:0;}
+.logo-mark svg{width:22px;height:22px}
+.logo-text{font-family:'Cinzel',serif;font-weight:700;font-size:13.5px;letter-spacing:0.08em;color:var(--gold2)}
+.logo-sub{font-size:9px;color:var(--fg3);letter-spacing:0.15em;text-transform:uppercase;margin-top:1px}
+.role-chip{font-size:10px;font-weight:600;padding:3px 10px;border-radius:99px;
+  letter-spacing:0.04em;cursor:pointer;border:1px solid;}
+.sync-indicator{font-size:11px;color:var(--fg3);display:flex;align-items:center;gap:5px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sync-dot.loading{background:var(--gold2);animation:pulse 1s infinite}
+.sync-dot.error{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* Bottom Nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:var(--surface);border-top:1px solid var(--border);
+  display:flex;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:max(0px,env(safe-area-inset-left,0px));
+  padding-right:max(0px,env(safe-area-inset-right,0px));}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;border:none;background:none;
+  color:var(--fg3);font-size:9.5px;font-weight:500;cursor:pointer;
+  padding:8px 2px;transition:color 0.15s;font-family:inherit;position:relative;}
+.nav-item.active{color:var(--gold2)}
+.nav-item svg{width:21px;height:21px}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:var(--red);
+  position:absolute;top:8px;right:calc(50% - 13px);border:1.5px solid var(--surface);}
+
+/* Pages */
+.page{display:none;padding:14px;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));}
+.page.active{display:block}
+
+/* Role overlay */
+.role-overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.7);
+  display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:env(safe-area-inset-bottom,0px);}
+.role-sheet{background:var(--surface);border-radius:20px 20px 0 0;
+  padding:20px 16px;width:100%;max-width:480px;border-top:1px solid var(--border);}
+.role-sheet h3{font-family:'Cinzel',serif;font-size:15px;color:var(--gold2);margin-bottom:4px;letter-spacing:0.05em}
+.role-sheet p{font-size:12px;color:var(--fg3);margin-bottom:16px}
+.role-opt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;
+  border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:border-color 0.15s;}
+.role-opt:hover,.role-opt.selected{border-color:var(--goldbdr);background:var(--goldbg)}
+.role-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.role-name{font-weight:600;font-size:14px}
+.role-desc{font-size:11.5px;color:var(--fg3);margin-top:1px}
+
+h1{font-family:'Cinzel',serif;font-size:17px;font-weight:700;margin-bottom:4px;color:var(--fg);letter-spacing:0.03em}
+.section-label{font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}
+.card+.card{margin-top:10px}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;}
+.stat-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:17px}
+.stat-val{font-family:'Cinzel',serif;font-size:22px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:11px;color:var(--fg3);margin-top:4px}
+.stat-sub{font-size:9.5px;color:var(--fg3);margin-top:5px;line-height:1.4;opacity:0.85}
+
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px}
+.chart-title{font-size:12px;font-weight:600;color:var(--fg2);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.range-pill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 11px;font-size:10.5px;font-weight:500;color:var(--fg2);cursor:pointer;transition:all .15s}
+.range-pill.active{background:var(--gold);border-color:var(--gold);color:#111}
+
+.pipe-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.pipe-label{font-size:11.5px;color:var(--fg2);width:118px;flex-shrink:0}
+.pipe-track{flex:1;height:6px;background:var(--surface3);border-radius:99px;overflow:hidden}
+.pipe-fill{height:100%;border-radius:99px}
+.pipe-count{font-size:12px;font-weight:600;width:18px;text-align:right;color:var(--fg2);font-variant-numeric:tabular-nums}
+
+.lead-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;}
+.lead-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.lead-name{font-weight:600;font-size:15px}
+.lead-meta{font-size:11.5px;color:var(--fg3);margin-top:2px}
+.lead-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:500;background:var(--surface3);color:var(--fg2)}
+.lead-actions{display:flex;gap:6px;flex-shrink:0}
+.action-btn{width:34px;height:34px;border-radius:9px;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none;}
+.badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;letter-spacing:0.03em}
+.b-scheduled{background:var(--purplebg);color:var(--purple)}
+.b-notified{background:var(--tealbg);color:var(--teal)}
+.b-visited{background:rgba(80,144,216,0.15);color:#70b0f0}
+.b-outcome{background:var(--orangebg);color:var(--orange)}
+.b-closed{background:var(--greenbg);color:var(--green)}
+.b-pending{background:var(--goldbg);color:var(--gold2)}
+.b-done{background:var(--greenbg);color:var(--green)}
+.b-settled{background:var(--greenbg);color:var(--green);border:1px solid var(--greenbdr)}
+.b-unsettled{background:var(--redbg);color:var(--red)}
+
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;padding:5px 13px;border-radius:99px;font-size:12px;font-weight:500;
+  border:1px solid var(--border2);background:var(--surface2);color:var(--fg2);cursor:pointer;}
+.pill.active{background:var(--goldbg);border-color:var(--goldbdr);color:var(--gold2)}
+
+.search-wrap{position:relative;margin-bottom:10px}
+.search-wrap input{width:100%;background:var(--surface2);border:1px solid var(--border2);
+  border-radius:11px;padding:10px 12px 10px 36px;font-size:14px;
+  color:var(--fg);font-family:inherit;outline:none;}
+.search-wrap input:focus{border-color:var(--goldbdr)}
+.search-wrap input::placeholder{color:var(--fg3)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--fg3);pointer-events:none}
+
+.fu-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.fu-info{flex:1;min-width:0}
+.fu-name{font-weight:600;font-size:14px}
+.fu-note{font-size:12px;color:var(--fg3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.check-btn{width:36px;height:36px;border-radius:9px;background:var(--goldbg);border:1px solid var(--goldbdr);
+  color:var(--gold2);font-size:17px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+
+.comm-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px}
+.comm-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--fg2);padding:3px 0}
+.comm-row.total{font-weight:700;font-size:13px;color:var(--gold2);border-top:1px solid var(--goldbdr);margin-top:7px;padding-top:9px}
+
+.tabs{display:flex;background:var(--surface2);border-radius:11px;padding:3px;margin-bottom:14px;border:1px solid var(--border)}
+.tab{flex:1;padding:7px;border-radius:9px;border:none;background:none;font-size:13px;font-weight:500;color:var(--fg3);cursor:pointer;font-family:inherit;}
+.tab.active{background:var(--surface3);color:var(--gold2)}
+
+.add-btn{background:var(--goldbg);color:var(--gold2);border:1px solid var(--goldbdr);border-radius:9px;
+  padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;gap:5px;}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+
+.toast{position:fixed;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 70px);left:50%;
+  transform:translateX(-50%) translateY(10px);background:var(--surface3);color:var(--gold2);
+  border:1px solid var(--goldbdr);padding:10px 18px;border-radius:10px;font-size:13px;font-weight:500;
+  z-index:100;opacity:0;transition:opacity 0.2s,transform 0.2s;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error-toast{background:var(--redbg);color:var(--red);border-color:var(--redbdr)}
+
+.empty{text-align:center;padding:48px 20px;color:var(--fg3)}
+.empty-icon{font-size:36px;margin-bottom:10px;opacity:0.4}
+
+.sheet-overlay{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,0.65);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:480px;
+  max-height:88vh;overflow-y:auto;border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom,0px);}
+.sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--border2);margin:12px auto 0}
+.sheet-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sheet-title{font-weight:700;font-size:16px}
+.sheet-body{padding:16px}
+.info-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-label{color:var(--fg3)}
+.info-val{font-weight:500;text-align:right}
+
+.finance-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.finance-tile{border-radius:16px;padding:14px;border:1px solid}
+.finance-amt{font-family:'Cinzel',serif;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.finance-label{font-size:10.5px;margin-top:4px;letter-spacing:0.04em}
+
+/* Loading skeleton */
+.skel{background:linear-gradient(90deg,var(--surface2) 25%,var(--surface3) 50%,var(--surface2) 75%);
+  background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;height:16px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Form inputs */
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--fg);border-radius:9px;padding:10px 12px;font-size:14px;outline:none;font-family:inherit;margin-bottom:12px}
+.form-input:focus{border-color:var(--goldbdr)}
+.form-label{font-size:12px;color:var(--fg3);display:block;margin-bottom:4px}
+.form-select{width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--fg);border-radius:9px;padding:10px 12px;font-size:14px;outline:none;font-family:inherit;margin-bottom:12px}
+
+/* Config screen */
+.config-screen{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.config-screen[hidden]{display:none!important}
+.config-box{max-width:380px;width:100%}
+.config-title{font-family:'Cinzel',serif;font-size:18px;color:var(--gold2);margin-bottom:8px}
+.config-desc{font-size:13px;color:var(--fg2);line-height:1.6;margin-bottom:20px}
+.config-input{width:100%;background:var(--surface2);border:1px solid var(--border2);color:var(--fg);border-radius:11px;padding:12px 14px;font-size:14px;outline:none;font-family:inherit;margin-bottom:12px}
+.config-input:focus{border-color:var(--goldbdr)}
+.config-btn{width:100%;background:var(--gold);color:#0d1520;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.config-skip{font-size:12px;color:var(--fg3);margin-top:12px;cursor:pointer;text-decoration:underline}
+
+/* Month picker */
+.month-picker{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border2);border-radius:11px;padding:8px 14px;margin-bottom:14px}
+.month-nav-btn{background:none;border:none;color:var(--fg2);font-size:20px;cursor:pointer;padding:0 4px;line-height:1}
+.month-label{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--gold2)}
+</style>
+
+<!-- CONFIG SCREEN (shown until Web App URL is set) -->
+<div class="config-screen" id="config-screen">
+  <div class="config-box">
+    <div style="font-size:40px;margin-bottom:16px">🏠</div>
+    <div class="config-title">Rent Xpert CRM</div>
+    <div class="config-desc">
+      Paste your Google Apps Script Web App URL below to connect to your Google Sheet database.<br><br>
+      <span style="font-size:11px;color:var(--fg3)">Your admin (Shine) will share this URL with the team.</span>
+    </div>
+    <input class="config-input" id="config-url-input" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <button class="config-btn" onclick="saveConfig()">Connect to Google Sheet →</button>
+    <div class="config-skip" onclick="useDemoMode()">Use demo mode (no live data)</div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1V9"/>
+        <path d="M9 15.5q1.5-1 3 0t3 0"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">RENT XPERT</div>
+      <div class="logo-sub">No More Hustle</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="sync-indicator" id="sync-indicator" title="Sync status" onclick="openSettings()" style="cursor:pointer">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-label">Live</span>
+    </div>
+    <div id="role-chip-btn" class="role-chip" onclick="openRoleSwitcher()" style="background:var(--goldbg);color:var(--gold2);border-color:var(--goldbdr)">Admin</div>
+  </div>
+</header>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div style="margin-bottom:14px">
+    <div class="section-label">Welcome back</div>
+    <h1 id="dash-greeting">Shine 👋</h1>
+    <div style="font-size:12px;color:var(--fg3);margin-top:3px" id="dash-date">Loading…</div>
+  </div>
+  <div class="month-picker" id="dash-month-picker">
+    <button class="month-nav-btn" onclick="shiftMonth(-1)">‹</button>
+    <div class="month-label" id="dash-month-label">November 2026</div>
+    <button class="month-nav-btn" onclick="shiftMonth(1)">›</button>
+  </div>
+  <div class="stat-grid" id="dash-stats">
+    <div class="stat-card"><div class="skel" style="width:60%;margin-bottom:8px"></div><div class="skel" style="width:40%"></div></div>
+    <div class="stat-card"><div class="skel" style="width:60%;margin-bottom:8px"></div><div class="skel" style="width:40%"></div></div>
+    <div class="stat-card"><div class="skel" style="width:60%;margin-bottom:8px"></div><div class="skel" style="width:40%"></div></div>
+    <div class="stat-card"><div class="skel" style="width:60%;margin-bottom:8px"></div><div class="skel" style="width:40%"></div></div>
+  </div>
+  <div class="chart-wrap" id="dash-revenue-chart-wrap">
+    <div class="chart-title">
+      Revenue vs Expenses
+      <div style="display:flex;gap:5px" id="range-pills">
+        <span class="range-pill active" data-range="1M" onclick="setChartRange(this,'1M')">1M</span>
+        <span class="range-pill" data-range="3M" onclick="setChartRange(this,'3M')">3M</span>
+        <span class="range-pill" data-range="6M" onclick="setChartRange(this,'6M')">6M</span>
+      </div>
+    </div>
+    <div style="height:180px"><canvas id="chart-revenue"></canvas></div>
+  </div>
+  <div class="chart-wrap" id="dash-pipeline-wrap">
+    <div class="chart-title">Pipeline</div>
+    <div id="dash-pipeline"></div>
+  </div>
+</div>
+
+<!-- VISITS -->
+<div class="page" id="page-visits">
+  <div class="page-header">
+    <h1>Visits</h1>
+    <button class="add-btn" id="visit-add-btn" onclick="openAddVisit()" style="display:none">＋ Schedule</button>
+  </div>
+  <div class="month-picker">
+    <button class="month-nav-btn" onclick="shiftMonth(-1)">‹</button>
+    <div class="month-label" id="visits-month-label">November 2026</div>
+    <button class="month-nav-btn" onclick="shiftMonth(1)">›</button>
+  </div>
+  <div class="pills" id="visit-stage-pills">
+    <div class="pill active" onclick="filterVisitStage('all',this)">All</div>
+    <div class="pill" onclick="filterVisitStage('scheduled',this)">Scheduled</div>
+    <div class="pill" onclick="filterVisitStage('notified',this)">Agent Notified</div>
+    <div class="pill" onclick="filterVisitStage('visited',this)">Visit Done</div>
+    <div class="pill" onclick="filterVisitStage('outcome',this)">Outcome</div>
+  </div>
+  <div id="visits-list"></div>
+</div>
+
+<!-- FOLLOW-UPS -->
+<div class="page" id="page-followups">
+  <h1 style="margin-bottom:12px">Follow-ups</h1>
+  <div class="month-picker">
+    <button class="month-nav-btn" onclick="shiftMonth(-1)">‹</button>
+    <div class="month-label" id="fu-month-label">November 2026</div>
+    <button class="month-nav-btn" onclick="shiftMonth(1)">›</button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchFuTab('pending',this)">⏳ Pending</button>
+    <button class="tab" onclick="switchFuTab('done',this)">✅ Done</button>
+  </div>
+  <div id="fu-list"></div>
+</div>
+
+<!-- DEALS -->
+<div class="page" id="page-deals">
+  <div class="page-header">
+    <h1>Closed Deals</h1>
+    <button class="add-btn" id="deal-add-btn" onclick="openAddDeal()" style="display:none">＋ Add Deal</button>
+  </div>
+  <div class="month-picker">
+    <button class="month-nav-btn" onclick="shiftMonth(-1)">‹</button>
+    <div class="month-label" id="deals-month-label">November 2026</div>
+    <button class="month-nav-btn" onclick="shiftMonth(1)">›</button>
+  </div>
+  <div id="deals-list"></div>
+</div>
+
+<!-- FINANCE -->
+<div class="page" id="page-finance">
+  <div class="page-header">
+    <h1>Finance</h1>
+    <button class="add-btn" id="finance-add-btn" onclick="openAddExpense()" style="display:none">＋ Record</button>
+  </div>
+  <div class="month-picker">
+    <button class="month-nav-btn" onclick="shiftMonth(-1)">‹</button>
+    <div class="month-label" id="finance-month-label">November 2026</div>
+    <button class="month-nav-btn" onclick="shiftMonth(1)">›</button>
+  </div>
+  <div id="finance-content"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="goTo('dashboard')" id="nav-dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-item" onclick="goTo('visits')" id="nav-visits">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="16" r="2" fill="currentColor"/></svg>
+    Visits
+  </button>
+  <button class="nav-item" onclick="goTo('followups')" id="nav-followups">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Follow-ups
+    <span class="nav-dot" id="fu-nav-dot" hidden></span>
+  </button>
+  <button class="nav-item" onclick="goTo('deals')" id="nav-deals">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Deals
+  </button>
+  <button class="nav-item" onclick="goTo('finance')" id="nav-finance">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    Finance
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- ADD VISIT MODAL -->
+<div class="sheet-overlay" id="add-visit-modal" hidden onclick="closeModal('add-visit-modal')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div style="padding:16px">
+      <div style="font-size:17px;font-weight:700;margin-bottom:16px">📅 Schedule a Visit</div>
+      <label class="form-label">Client Name *</label>
+      <input id="av-client" class="form-input" type="text" placeholder="e.g. Rahul Menon">
+      <label class="form-label">Phone *</label>
+      <input id="av-phone" class="form-input" type="tel" placeholder="9876543210">
+      <label class="form-label">Property / BHK Requirement</label>
+      <input id="av-property" class="form-input" type="text" placeholder="e.g. Green Palms 2BHK, Kakkanad">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label class="form-label">Date *</label>
+          <input id="av-date" class="form-input" type="date" style="color-scheme:dark">
+        </div>
+        <div>
+          <label class="form-label">Time *</label>
+          <input id="av-time" class="form-input" type="time" style="color-scheme:dark">
+        </div>
+      </div>
+      <label class="form-label">Assign Agent</label>
+      <select id="av-agent" class="form-select">
+        <option value="">— Leave Open —</option>
+        <option value="madhu">Madhu</option>
+        <option value="josh">Josh</option>
+      </select>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button onclick="saveNewVisit()" style="flex:1;background:var(--gold);color:#0d1520;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">Save Visit</button>
+        <button onclick="closeModal('add-visit-modal')" style="flex:0 0 80px;background:var(--surface2);color:var(--fg2);border:1px solid var(--border2);border-radius:10px;padding:12px;font-size:14px;cursor:pointer">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VISIT OUTCOME MODAL -->
+<div class="sheet-overlay" id="outcome-modal" hidden onclick="closeModal('outcome-modal')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div style="padding:16px" id="outcome-modal-body"></div>
+  </div>
+</div>
+
+<!-- ADD DEAL MODAL -->
+<div class="sheet-overlay" id="add-deal-modal" hidden onclick="closeModal('add-deal-modal')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div style="padding:16px">
+      <div style="font-size:17px;font-weight:700;margin-bottom:16px">🤝 Record Closed Deal</div>
+      <label class="form-label">Client Name *</label>
+      <input id="d-client" class="form-input" type="text" placeholder="e.g. Deepa Thomas">
+      <label class="form-label">Phone</label>
+      <input id="d-phone" class="form-input" type="tel" placeholder="9876543210">
+      <label class="form-label">Property *</label>
+      <input id="d-property" class="form-input" type="text" placeholder="e.g. Lake View 2BHK, Kakkanad">
+      <label class="form-label">Monthly Rent (₹)</label>
+      <input id="d-rent" class="form-input" type="number" placeholder="0">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label class="form-label">Comm from Owner (₹)</label>
+          <input id="d-comm-owner" class="form-input" type="number" placeholder="0">
+        </div>
+        <div>
+          <label class="form-label">Comm from Client (₹)</label>
+          <input id="d-comm-client" class="form-input" type="number" placeholder="0">
+        </div>
+      </div>
+      <label class="form-label">Total = Owner + Client commission</label>
+      <div id="d-total-preview" style="font-family:'Cinzel',serif;font-size:18px;color:var(--gold2);margin-bottom:12px">₹0</div>
+      <div style="font-size:12px;color:var(--fg3);margin-bottom:8px">Commission splits (%)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div>
+          <label class="form-label">Shine %</label>
+          <input id="d-split-shine" class="form-input" type="number" value="30" min="0" max="100">
+        </div>
+        <div>
+          <label class="form-label">Letha %</label>
+          <input id="d-split-letha" class="form-input" type="number" value="10" min="0" max="100">
+        </div>
+        <div>
+          <label class="form-label">Madhu %</label>
+          <input id="d-split-madhu" class="form-input" type="number" value="40" min="0" max="100">
+        </div>
+        <div>
+          <label class="form-label">Josh %</label>
+          <input id="d-split-josh" class="form-input" type="number" value="0" min="0" max="100">
+        </div>
+      </div>
+      <label class="form-label">Status</label>
+      <select id="d-status" class="form-select">
+        <option value="settled">Settled (fully paid)</option>
+        <option value="pending">Pending (partial/not yet)</option>
+      </select>
+      <label class="form-label">Notes</label>
+      <input id="d-notes" class="form-input" type="text" placeholder="Optional notes…">
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button onclick="saveNewDeal()" style="flex:1;background:var(--gold);color:#0d1520;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">Save Deal</button>
+        <button onclick="closeModal('add-deal-modal')" style="flex:0 0 80px;background:var(--surface2);color:var(--fg2);border:1px solid var(--border2);border-radius:10px;padding:12px;font-size:14px;cursor:pointer">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EXPENSE/INCOME MODAL -->
+<div class="sheet-overlay" id="add-expense-modal" hidden onclick="closeModal('add-expense-modal')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div style="padding:16px">
+      <div style="font-size:17px;font-weight:700;margin-bottom:16px" id="expense-modal-title">Add Expense</div>
+      <label class="form-label">Type</label>
+      <select id="e-type" class="form-select" onchange="document.getElementById('expense-modal-title').textContent = this.value === 'expense' ? 'Add Expense' : 'Add Income'">
+        <option value="expense">Expense</option>
+        <option value="income">Other Income</option>
+      </select>
+      <label class="form-label">Description *</label>
+      <input id="e-desc" class="form-input" type="text" placeholder="e.g. Instagram Ads">
+      <label class="form-label">Amount (₹) *</label>
+      <input id="e-amount" class="form-input" type="number" placeholder="0" min="0">
+      <label class="form-label">Category</label>
+      <select id="e-cat" class="form-select">
+        <option>Marketing</option>
+        <option>Software</option>
+        <option>Operations</option>
+        <option>Agent Expense</option>
+        <option>Utilities</option>
+        <option>Referral</option>
+        <option>Advertising</option>
+        <option>Other</option>
+      </select>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button onclick="saveExpense()" style="flex:1;background:var(--gold);color:#0d1520;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">Save</button>
+        <button onclick="closeModal('add-expense-modal')" style="flex:0 0 80px;background:var(--surface2);color:var(--fg2);border:1px solid var(--border2);border-radius:10px;padding:12px;font-size:14px;cursor:pointer">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="sheet-overlay" id="settings-modal" hidden onclick="closeModal('settings-modal')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div style="padding:16px">
+      <div style="font-size:17px;font-weight:700;margin-bottom:4px">⚙️ Connection Settings</div>
+      <div style="font-size:12px;color:var(--fg3);margin-bottom:16px">Paste your Google Apps Script Web App URL to connect live data</div>
+      <label class="form-label">Apps Script Web App URL</label>
+      <input id="settings-url" class="form-input" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+      <div style="font-size:11px;color:var(--fg3);margin-bottom:16px">Current: <span id="settings-current-url" style="color:var(--gold2)">Not connected</span></div>
+      <div style="display:flex;gap:10px">
+        <button onclick="applySettings()" style="flex:1;background:var(--gold);color:#0d1520;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">Connect →</button>
+        <button onclick="clearSettings()" style="flex:0 0 90px;background:var(--redbg);color:var(--red);border:1px solid var(--redbdr);border-radius:10px;padding:12px;font-size:13px;cursor:pointer">Disconnect</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROLE SWITCHER -->
+<div class="role-overlay" id="role-overlay" hidden onclick="closeRoleSwitcher()">
+  <div class="role-sheet" onclick="event.stopPropagation()">
+    <h3>Switch View</h3>
+    <p>See the app from each team member's perspective</p>
+    <div id="role-opts"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIG + API
+// ═══════════════════════════════════════════════════════
+let WEB_APP_URL = '';
+let DEMO_MODE = false;
+
+function saveConfig() {
+  const url = document.getElementById('config-url-input').value.trim();
+  if (!url || (!url.includes('script.google.com') && !url.includes('script.googleusercontent.com'))) {
+    showToast('Please enter a valid Apps Script URL', true); return;
+  }
+  WEB_APP_URL = url;
+  try { localStorage.setItem('rxcrm_web_app_url', url); } catch(e){}
+  document.getElementById('config-screen').hidden = true;
+  initApp();
+}
+
+function useDemoMode() {
+  DEMO_MODE = true;
+  try { localStorage.setItem('rxcrm_demo_mode','1'); } catch(e){}
+  document.getElementById('config-screen').hidden = true;
+  document.getElementById('sync-label').textContent = 'Demo';
+  document.getElementById('sync-dot').className = 'sync-dot error';
+  initApp();
+}
+
+function checkConfig() {
+  try {
+    const saved = localStorage.getItem('rxcrm_web_app_url');
+    const demo = localStorage.getItem('rxcrm_demo_mode');
+    if (saved) { WEB_APP_URL = saved; document.getElementById('config-screen').hidden = true; initApp(); return true; }
+    if (demo) { useDemoMode(); return true; }
+  } catch(e){}
+  return false;
+}
+
+// API — JSONP for GET (bypasses CORS redirect), form POST for writes
+function jsonpGet(params) {
+  return new Promise((resolve, reject) => {
+    const cb = 'rxcb_' + Date.now();
+    const qs = new URLSearchParams({...params, callback: cb}).toString();
+    const script = document.createElement('script');
+    const timer = setTimeout(() => {
+      delete window[cb]; script.remove(); reject(new Error('timeout'));
+    }, 12000);
+    window[cb] = (data) => {
+      clearTimeout(timer); delete window[cb]; script.remove(); resolve(data);
+    };
+    script.src = `${WEB_APP_URL}?${qs}`;
+    script.onerror = () => { clearTimeout(timer); delete window[cb]; script.remove(); reject(new Error('load error')); };
+    document.head.appendChild(script);
+  });
+}
+
+async function apiGet(params) {
+  if (DEMO_MODE) return getDemoData(params);
+  setSyncLoading(true);
+  try {
+    const json = await jsonpGet(params);
+    setSyncOk();
+    return json;
+  } catch(e) {
+    setSyncError();
+    showToast('Could not reach Google Sheet', true);
+    return getDemoData(params);
+  }
+}
+
+async function apiPost(body) {
+  if (DEMO_MODE) { applyDemoWrite(body); return { ok:true }; }
+  setSyncLoading(true);
+  try {
+    // POST via fetch with text/plain to avoid CORS preflight
+    const r = await fetch(WEB_APP_URL, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    const text = await r.text();
+    const json = JSON.parse(text);
+    setSyncOk();
+    if (json.error) { showToast(json.error, true); return null; }
+    return json;
+  } catch(e) {
+    setSyncError();
+    showToast('Could not save to Google Sheet', true);
+    return null;
+  }
+}
+
+function setSyncLoading(v) {
+  const dot = document.getElementById('sync-dot');
+  if (v) dot.className = 'sync-dot loading';
+}
+function setSyncOk() {
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sync-dot';
+  document.getElementById('sync-label').textContent = 'Live';
+}
+function setSyncError() {
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sync-dot error';
+  document.getElementById('sync-label').textContent = 'Offline';
+}
+
+// ═══════════════════════════════════════════════════════
+// DEMO DATA (fallback when no backend / offline)
+// ═══════════════════════════════════════════════════════
+const DEMO_VISITS = [
+  {ID:1,Client:'Rahul Menon',Phone:'9876543210',Property:'Green Palms 2BHK, Kakkanad',Date:'2026-11-26',Time:'10:30',Agent:'madhu',Stage:'scheduled',CreatedBy:'letha',Outcome:'',OutcomeNote:'',Month:'2026-11'},
+  {ID:2,Client:'Divya Krishnan',Phone:'9845001234',Property:'Sunrise 1BHK, Edapally',Date:'2026-11-25',Time:'14:00',Agent:'josh',Stage:'notified',CreatedBy:'letha',Outcome:'',OutcomeNote:'',Month:'2026-11'},
+  {ID:3,Client:'Sunil Thomas',Phone:'9811998877',Property:'Coral Towers 2BHK, Edapally',Date:'2026-11-23',Time:'11:00',Agent:'madhu',Stage:'visited',CreatedBy:'admin',Outcome:'',OutcomeNote:'',Month:'2026-11'},
+  {ID:4,Client:'Meena Pillai',Phone:'9823456001',Property:'Blue Ridge 3BHK, Vyttila',Date:'2026-11-20',Time:'16:00',Agent:'josh',Stage:'outcome',CreatedBy:'letha',Outcome:'interested',OutcomeNote:'Budget tight — ₹25k max. Follow up end of month.',Month:'2026-11'},
+  {ID:5,Client:'Suresh Pillai',Phone:'9811223344',Property:'Green Palms 2BHK, Palarivattom',Date:'2026-10-28',Time:'11:00',Agent:'josh',Stage:'outcome',CreatedBy:'letha',Outcome:'closed',OutcomeNote:'Deal done!',Month:'2026-10'},
+];
+const DEMO_DEALS = [
+  {ID:1,Date:'Nov 18 2026',Client:'Deepa Thomas',Phone:'9876501234',Property:'Lake View 2BHK, Kakkanad',Rent:16000,CommOwner:8000,CommClient:11500,SplitLetha:5,SplitMadhu:40,SplitJosh:0,SplitShine:30,BalanceStatus:'settled',PaidTo:'madhu',Month:'2026-11',Notes:'Both sides paid. Smooth deal.'},
+  {ID:2,Date:'Nov 21 2026',Client:'Priya Nair',Phone:'9845671234',Property:'Sunrise 1BHK, Vyttila',Rent:11500,CommOwner:0,CommClient:11500,SplitLetha:0,SplitMadhu:0,SplitJosh:50,SplitShine:30,BalanceStatus:'pending',PaidTo:'',Month:'2026-11',Notes:'Owner commission not yet received.'},
+  {ID:3,Date:'Oct 30 2026',Client:'Suresh Pillai',Phone:'9811223344',Property:'Green Palms 2BHK, Palarivattom',Rent:18000,CommOwner:9000,CommClient:9000,SplitLetha:5,SplitMadhu:0,SplitJosh:35,SplitShine:30,BalanceStatus:'settled',PaidTo:'josh',Month:'2026-10',Notes:''},
+];
+const DEMO_EXPENSES = [
+  {ID:1,Desc:'Claude AI (Anthropic)',Amount:2000,Category:'Software',Date:'Nov 1',Month:'2026-11'},
+  {ID:2,Desc:'ManyChat',Amount:1500,Category:'Software',Date:'Nov 1',Month:'2026-11'},
+  {ID:3,Desc:'Instagram Ads',Amount:3500,Category:'Marketing',Date:'Nov 5',Month:'2026-11'},
+  {ID:4,Desc:'Claude AI (Anthropic)',Amount:2000,Category:'Software',Date:'Oct 1',Month:'2026-10'},
+  {ID:5,Desc:'ManyChat',Amount:1500,Category:'Software',Date:'Oct 1',Month:'2026-10'},
+];
+const DEMO_INCOME = [
+  {ID:1,Desc:'Property listing ad — MagicBricks',Amount:3000,Category:'Advertising',Date:'Nov 8',Month:'2026-11'},
+  {ID:2,Desc:'Referral fee — Ravi Kumar',Amount:2000,Category:'Referral',Date:'Oct 20',Month:'2026-10'},
+];
+const DEMO_FOLLOWUPS = [
+  {ID:1,VisitID:4,Client:'Meena Pillai',Phone:'9823456001',Property:'Blue Ridge 3BHK, Vyttila',Agent:'josh',Note:'Decision pending. Budget tight — ₹25k max.',Done:false,Month:'2026-11'},
+];
+
+// In-memory demo write store
+let _demoVisits = JSON.parse(JSON.stringify(DEMO_VISITS));
+let _demoDeals = JSON.parse(JSON.stringify(DEMO_DEALS));
+let _demoExpenses = JSON.parse(JSON.stringify(DEMO_EXPENSES));
+let _demoIncome = JSON.parse(JSON.stringify(DEMO_INCOME));
+let _demoFU = JSON.parse(JSON.stringify(DEMO_FOLLOWUPS));
+let _demoIdSeq = 100;
+
+function getDemoData(params) {
+  const m = params.month;
+  const filt = (arr) => m ? arr.filter(x=>x.Month===m) : arr;
+  if (params.action === 'getAll') return { visits:filt(_demoVisits), deals:filt(_demoDeals), expenses:filt(_demoExpenses), income:filt(_demoIncome), followUps:filt(_demoFU) };
+  if (params.action === 'getVisits') return filt(_demoVisits);
+  if (params.action === 'getDeals') return filt(_demoDeals);
+  if (params.action === 'getExpenses') return filt(_demoExpenses);
+  if (params.action === 'getIncome') return filt(_demoIncome);
+  if (params.action === 'getFollowUps') return filt(_demoFU);
+  return {};
+}
+
+function applyDemoWrite(body) {
+  const id = ++_demoIdSeq;
+  if (body.action === 'addVisit') {
+    const d = body.data;
+    _demoVisits.push({ID:id, Client:d.Client,Phone:d.Phone,Property:d.Property,Date:d.Date,Time:d.Time,Agent:d.Agent,Stage:d.Stage||'scheduled',CreatedBy:d.CreatedBy||currentRole,Outcome:'',OutcomeNote:'',Month:(d.Date||'').slice(0,7)});
+  } else if (body.action === 'updateVisit') {
+    const v = _demoVisits.find(x=>String(x.ID)===String(body.id));
+    if (v) Object.assign(v, body.data);
+  } else if (body.action === 'deleteVisit') {
+    _demoVisits = _demoVisits.filter(x=>String(x.ID)!==String(body.id));
+  } else if (body.action === 'addDeal') {
+    _demoDeals.push({ID:id,...body.data});
+  } else if (body.action === 'deleteDeal') {
+    _demoDeals = _demoDeals.filter(x=>String(x.ID)!==String(body.id));
+  } else if (body.action === 'addExpense') {
+    _demoExpenses.push({ID:id,...body.data});
+  } else if (body.action === 'deleteExpense') {
+    _demoExpenses = _demoExpenses.filter(x=>String(x.ID)!==String(body.id));
+  } else if (body.action === 'addIncome') {
+    _demoIncome.push({ID:id,...body.data});
+  } else if (body.action === 'deleteIncome') {
+    _demoIncome = _demoIncome.filter(x=>String(x.ID)!==String(body.id));
+  } else if (body.action === 'addFollowUp') {
+    _demoFU.push({ID:id,...body.data,Done:false});
+  } else if (body.action === 'updateFollowUp') {
+    const f = _demoFU.find(x=>String(x.ID)===String(body.id));
+    if (f) Object.assign(f, body.data);
+  } else if (body.action === 'deleteFollowUp') {
+    _demoFU = _demoFU.filter(x=>String(x.ID)!==String(body.id));
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let currentRole = 'admin';
+let activeMonth = '2026-11';
+let stageFilter = 'all';
+let fuTab = 'pending';
+let chartRange = '1M';
+let chartInstance = null;
+
+// Loaded data for current month
+let DATA = { visits:[], deals:[], expenses:[], income:[], followUps:[] };
+
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function monthLabel(ym) {
+  const [y,m] = ym.split('-');
+  return `${MONTH_NAMES[+m-1]} ${y}`;
+}
+function shiftMonth(dir) {
+  const [y,m] = activeMonth.split('-').map(Number);
+  let nm = m+dir, ny = y;
+  if (nm<1){nm=12;ny--;}
+  if (nm>12){nm=1;ny++;}
+  const now = new Date();
+  if (ny > now.getFullYear() || (ny===now.getFullYear() && nm > now.getMonth()+1)) return;
+  activeMonth = `${ny}-${String(nm).padStart(2,'0')}`;
+  updateMonthLabels();
+  loadAll();
+}
+function updateMonthLabels() {
+  const lbl = monthLabel(activeMonth);
+  ['dash','visits','fu','deals','finance'].forEach(id => {
+    const el = document.getElementById(id+'-month-label');
+    if (el) el.textContent = lbl;
+  });
+}
+
+const ROLES = [
+  {id:'admin',       name:'Shine',   label:'Admin',            icon:'👑', color:'#c9a84c', bg:'rgba(201,168,76,0.12)', desc:'Full access — visits, agents, finance, all reports'},
+  {id:'lead_coord',  name:'Letha',   label:'Lead Coordinator', icon:'📞', color:'#5090d8', bg:'rgba(80,144,216,0.12)', desc:'All visits — schedule, notify agents, track outcomes'},
+  {id:'agent_madhu', name:'Madhu',   label:'Agent',            icon:'🏠', color:'#40c070', bg:'rgba(64,192,112,0.12)', desc:'My assigned visits — post-visit updates, pipeline'},
+  {id:'agent_josh',  name:'Josh',    label:'Agent',            icon:'🏡', color:'#30b0a0', bg:'rgba(48,176,160,0.12)', desc:'My assigned visits — post-visit updates, pipeline'},
+  {id:'freelancer',  name:'Freelancer',label:'Freelancer',     icon:'💬', color:'#9060d0', bg:'rgba(144,96,208,0.12)', desc:'Add new leads — basic info only'},
+];
+function getRole() { return ROLES.find(r=>r.id===currentRole)||ROLES[0]; }
+function isAdmin() { return currentRole==='admin'; }
+function isLetha() { return currentRole==='lead_coord'; }
+function isMadhu() { return currentRole==='agent_madhu'; }
+function isJosh()  { return currentRole==='agent_josh'; }
+function isAgent() { return isMadhu()||isJosh(); }
+function canSchedule() { return isAdmin()||isLetha(); }
+function canFinance()  { return isAdmin()||isLetha(); }
+function agentKey()    { return isMadhu()?'madhu':isJosh()?'josh':null; }
+
+const STAFF_PAY = {
+  letha: {salary:12000,rent_allow:0,petrol_allow:0},
+  madhu: {salary:15000,rent_allow:3000,petrol_allow:1500},
+  josh:  {salary:15000,rent_allow:3000,petrol_allow:1500},
+};
+function staffTotal(k){ const p=STAFF_PAY[k]||{}; return (p.salary||0)+(p.rent_allow||0)+(p.petrol_allow||0); }
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  renderPage(page);
+}
+
+function renderPage(page) {
+  if (page==='dashboard') renderDashboard();
+  else if (page==='visits') renderVisits();
+  else if (page==='followups') renderFollowUps();
+  else if (page==='deals') renderDeals();
+  else if (page==='finance') renderFinance();
+}
+
+// ═══════════════════════════════════════════════════════
+// LOAD DATA
+// ═══════════════════════════════════════════════════════
+let loadTimer = null;
+function loadAll() {
+  if (loadTimer) clearTimeout(loadTimer);
+  loadTimer = setTimeout(_doLoad, 100);
+}
+async function _doLoad() {
+  const res = await apiGet({action:'getAll', month:activeMonth});
+  if (!res) return;
+  DATA.visits   = (res.visits   || []).map(normalizeVisit);
+  DATA.deals    = (res.deals    || []).map(normalizeDeal);
+  DATA.expenses = (res.expenses || []);
+  DATA.income   = (res.income   || []);
+  DATA.followUps = (res.followUps || []).map(normalizeFU);
+  // Update nav dot
+  const pending = DATA.followUps.filter(f => !f.Done && !isDoneState(f));
+  document.getElementById('fu-nav-dot').hidden = pending.length === 0;
+  // Re-render active page
+  const activePage = document.querySelector('.page.active');
+  if (activePage) renderPage(activePage.id.replace('page-',''));
+}
+
+function normalizeVisit(v) {
+  return {
+    id: v.ID || v.id,
+    client: v.Client || v.client || '',
+    phone: v.Phone || v.phone || '',
+    property: v.Property || v.property || '',
+    date: v.Date || v.date || '',
+    time: v.Time || v.time || '',
+    agent: v.Agent || v.agent || '',
+    stage: (v.Stage || v.stage || 'scheduled').toLowerCase(),
+    createdBy: v.CreatedBy || v.createdBy || '',
+    outcome: v.Outcome || v.outcome || '',
+    outcomeNote: v.OutcomeNote || v.outcomeNote || '',
+    month: v.Month || v.month || '',
+  };
+}
+function normalizeDeal(d) {
+  return {
+    id: d.ID || d.id,
+    date: d.Date || d.date || '',
+    client: d.Client || d.client || '',
+    phone: d.Phone || d.phone || '',
+    property: d.Property || d.property || '',
+    rent: Number(d.Rent||d.rent||0),
+    commOwner: Number(d.CommOwner||d.commOwner||0),
+    commClient: Number(d.CommClient||d.commClient||0),
+    splitLetha: Number(d.SplitLetha||d.splitLetha||0),
+    splitMadhu: Number(d.SplitMadhu||d.splitMadhu||0),
+    splitJosh: Number(d.SplitJosh||d.splitJosh||0),
+    splitShine: Number(d.SplitShine||d.splitShine||0),
+    balanceStatus: d.BalanceStatus||d.balanceStatus||'pending',
+    paidTo: d.PaidTo||d.paidTo||'',
+    month: d.Month||d.month||'',
+    notes: d.Notes||d.notes||'',
+    get total(){ return this.commOwner + this.commClient; },
+  };
+}
+function normalizeFU(f) {
+  return {
+    id: f.ID || f.id,
+    visitId: f.VisitID || f.visitId || '',
+    client: f.Client || f.client || '',
+    phone: f.Phone || f.phone || '',
+    property: f.Property || f.property || '',
+    agent: f.Agent || f.agent || '',
+    note: f.Note || f.note || '',
+    done: f.Done === true || f.Done === 'TRUE' || f.Done === 'true',
+    month: f.Month || f.month || '',
+  };
+}
+function isDoneState(f) { return f.done; }
+
+// ═══════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════
+function renderDashboard() {
+  const role = getRole();
+  document.getElementById('dash-greeting').textContent = `${role.name} 👋`;
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months2 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now = new Date();
+  document.getElementById('dash-date').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months2[now.getMonth()]} ${now.getFullYear()} · Ernakulam`;
+
+  renderDashStats();
+  renderRevenueChart();
+  renderPipeline();
+}
+
+function fmt(n) {
+  n = Number(n)||0;
+  if (n>=100000) return `₹${(n/100000).toFixed(1)}L`;
+  if (n>=1000)   return `₹${(n/1000).toFixed(0)}k`;
+  return `₹${Math.round(n)}`;
+}
+
+function renderDashStats() {
+  const visits = DATA.visits;
+  const deals  = DATA.deals;
+  const totalComm = deals.reduce((s,d)=>s+d.total,0);
+  const scheduledCount = visits.filter(v=>v.stage==='scheduled'||v.stage==='notified').length;
+  const visitedCount   = visits.filter(v=>v.stage==='visited'||v.stage==='outcome').length;
+
+  if (isAdmin() || isLetha()) {
+    document.getElementById('dash-stats').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--bluebg)">📅</div>
+        <div class="stat-val" style="color:var(--blue)">${scheduledCount}</div>
+        <div class="stat-lbl">Scheduled Visits</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--purplebg)">🏠</div>
+        <div class="stat-val" style="color:var(--purple)">${visitedCount}</div>
+        <div class="stat-lbl">Visits Done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--greenbg)">🤝</div>
+        <div class="stat-val" style="color:var(--green)">${deals.length}</div>
+        <div class="stat-lbl">Deals Closed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--goldbg)">💰</div>
+        <div class="stat-val" style="color:var(--gold2)">${fmt(totalComm)}</div>
+        <div class="stat-lbl">Commission</div>
+      </div>`;
+  } else {
+    // Agent view
+    const ak = agentKey();
+    const myVisits = visits.filter(v=>v.agent===ak);
+    const myDeals  = deals.filter(d=>d[`split${ak.charAt(0).toUpperCase()+ak.slice(1)}`]>0);
+    const myComm   = myDeals.reduce((s,d)=>s+Math.round(d.total*(d[`split${ak.charAt(0).toUpperCase()+ak.slice(1)}`]||0)/100),0);
+    const pay = STAFF_PAY[ak]||{};
+    document.getElementById('dash-stats').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--bluebg)">📅</div>
+        <div class="stat-val" style="color:var(--blue)">${myVisits.filter(v=>v.stage==='scheduled'||v.stage==='notified').length}</div>
+        <div class="stat-lbl">My Upcoming</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--greenbg)">🤝</div>
+        <div class="stat-val" style="color:var(--green)">${myDeals.length}</div>
+        <div class="stat-lbl">My Deals</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--goldbg)">💰</div>
+        <div class="stat-val" style="color:var(--gold2)">${fmt(myComm)}</div>
+        <div class="stat-lbl">My Commission</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--purplebg)">🧾</div>
+        <div class="stat-val" style="color:var(--purple)">${fmt(staffTotal(ak))}</div>
+        <div class="stat-lbl">My Pay</div>
+      </div>`;
+  }
+}
+
+function getMonthsForRange(range) {
+  const count = range==='1M'?1:range==='3M'?3:6;
+  const result = [];
+  const now = new Date();
+  for (let i=count-1;i>=0;i--) {
+    let d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    result.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+  }
+  return result;
+}
+
+async function renderRevenueChart() {
+  const months = getMonthsForRange(chartRange);
+  // Load all months data
+  const allData = {};
+  for (const m of months) {
+    if (m === activeMonth) { allData[m] = DATA; continue; }
+    const r = await apiGet({action:'getAll', month:m});
+    allData[m] = {
+      deals: (r.deals||[]).map(normalizeDeal),
+      expenses: r.expenses||[],
+      income: r.income||[],
+    };
+  }
+
+  const labels = months.map(m => { const [y,mo]=m.split('-'); return `${MONTH_NAMES[+mo-1]} ${y.slice(2)}`; });
+  const revenues = months.map(m => {
+    const d = allData[m]||{};
+    const dealComm = (d.deals||[]).reduce((s,x)=>s+x.total,0);
+    const otherInc = (d.income||[]).reduce((s,x)=>s+Number(x.Amount||x.amount||0),0);
+    return dealComm + otherInc;
+  });
+  const expenses = months.map(m => {
+    const d = allData[m]||{};
+    const ops = (d.expenses||[]).reduce((s,x)=>s+Number(x.Amount||x.amount||0),0);
+    const salaries = ['letha','madhu','josh'].reduce((s,k)=>s+staffTotal(k),0);
+    return ops + salaries;
+  });
+  const profits = revenues.map((r,i) => r - expenses[i]);
+
+  if (chartInstance) chartInstance.destroy();
+  const ctx = document.getElementById('chart-revenue');
+  if (!ctx) return;
+  chartInstance = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:'Revenue',data:revenues,backgroundColor:'rgba(62,200,116,0.55)',borderColor:'#3ec874',borderWidth:1.5,borderRadius:4},
+        {label:'Expenses',data:expenses,backgroundColor:'rgba(224,85,85,0.45)',borderColor:'#e05555',borderWidth:1.5,borderRadius:4},
+        {label:'Profit',data:profits,backgroundColor:'rgba(201,168,76,0.4)',borderColor:'#c9a84c',borderWidth:1.5,borderRadius:4},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:(ctx)=>`${ctx.dataset.label}: ₹${(ctx.raw||0).toLocaleString('en-IN')}`}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#606060',font:{size:10}}},
+        y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#606060',font:{size:10},callback:v=>'₹'+(v/1000)+'k'},border:{display:false}},
+      }
+    }
+  });
+}
+
+async function setChartRange(el, range) {
+  chartRange = range;
+  document.querySelectorAll('.range-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  await renderRevenueChart();
+}
+
+function renderPipeline() {
+  const visits = DATA.visits;
+  const stages = [
+    {id:'scheduled', label:'Scheduled', color:'#9060d0'},
+    {id:'notified',  label:'Agent Notified', color:'#2cc4a8'},
+    {id:'visited',   label:'Visit Done', color:'#6aacf0'},
+    {id:'outcome',   label:'Outcome', color:'#e0922a'},
+  ];
+  const max = Math.max(1, ...stages.map(s=>visits.filter(v=>v.stage===s.id).length));
+  document.getElementById('dash-pipeline').innerHTML = stages.map(s => {
+    const count = visits.filter(v=>v.stage===s.id).length;
+    const pct = count/max*100;
+    return `<div class="pipe-row">
+      <div class="pipe-label" style="font-size:11.5px;color:var(--fg2)">${s.label}</div>
+      <div class="pipe-track"><div class="pipe-fill" style="width:${pct}%;background:${s.color}"></div></div>
+      <div class="pipe-count">${count}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// VISITS
+// ═══════════════════════════════════════════════════════
+function renderVisits() {
+  const addBtn = document.getElementById('visit-add-btn');
+  addBtn.style.display = canSchedule() ? 'flex' : 'none';
+
+  let visits = DATA.visits;
+  if (isAgent()) visits = visits.filter(v=>v.agent===agentKey());
+  if (stageFilter !== 'all') visits = visits.filter(v=>v.stage===stageFilter);
+
+  const list = document.getElementById('visits-list');
+  if (!visits.length) { list.innerHTML = `<div class="empty"><div class="empty-icon">🏠</div>No visits this month</div>`; return; }
+  list.innerHTML = visits.map(v => visitCard(v)).join('');
+}
+
+function visitCard(v) {
+  const stageColors = {scheduled:'var(--purple)',notified:'var(--teal)',visited:'#70b0f0',outcome:'var(--orange)'};
+  const stageLabels = {scheduled:'Scheduled',notified:'Agent Notified',visited:'Visit Done',outcome:'Outcome'};
+  const color = stageColors[v.stage]||'var(--fg2)';
+  const label = stageLabels[v.stage]||v.stage;
+  const canAct = canSchedule() || (isAgent() && v.agent===agentKey());
+  const timeStr = v.time ? ` · ${v.time}` : '';
+  return `<div class="lead-card" style="cursor:default">
+    <div class="lead-top">
+      <div>
+        <div class="lead-name">${esc(v.client)}</div>
+        <div class="lead-meta">${esc(v.phone)}${v.agent ? ` · 👤 ${cap(v.agent)}` : ''}</div>
+      </div>
+      <span class="badge" style="background:rgba(0,0,0,0.3);color:${color};border:1px solid ${color}40">${label}</span>
+    </div>
+    <div style="margin-top:8px;font-size:12px;color:var(--fg2)">📍 ${esc(v.property)}</div>
+    <div style="font-size:12px;color:var(--fg3);margin-top:3px">📅 ${v.date}${timeStr}</div>
+    ${v.outcome?`<div style="font-size:12px;color:var(--fg2);margin-top:4px">💬 ${esc(v.outcomeNote)}</div>`:''}
+    ${canAct ? visitActions(v) : ''}
+  </div>`;
+}
+
+function visitActions(v) {
+  const btns = [];
+  if (v.stage==='scheduled' && canSchedule()) {
+    btns.push(`<button onclick="markVisitStage(${v.id},'notified')" style="flex:1;background:var(--tealbg);color:var(--teal);border:1px solid var(--tealbdr);border-radius:8px;padding:7px;font-size:12px;cursor:pointer;font-family:inherit">📢 Notify Agent</button>`);
+  }
+  if ((v.stage==='scheduled'||v.stage==='notified') && isAgent()) {
+    btns.push(`<button onclick="markVisitStage(${v.id},'visited')" style="flex:1;background:var(--greenbg);color:var(--green);border:1px solid var(--greenbdr);border-radius:8px;padding:7px;font-size:12px;cursor:pointer;font-family:inherit">✅ Mark Visited</button>`);
+  }
+  if (v.stage==='visited' && (canSchedule()||isAgent())) {
+    btns.push(`<button onclick="openOutcomeModal(${v.id})" style="flex:1;background:var(--goldbg);color:var(--gold2);border:1px solid var(--goldbdr);border-radius:8px;padding:7px;font-size:12px;cursor:pointer;font-family:inherit">📋 Set Outcome</button>`);
+  }
+  if (isAdmin()) {
+    btns.push(`<button onclick="deleteVisit(${v.id})" style="background:var(--redbg);color:var(--red);border:1px solid var(--redbdr);border-radius:8px;padding:7px 10px;font-size:12px;cursor:pointer;font-family:inherit">🗑️</button>`);
+  }
+  if (!btns.length) return '';
+  return `<div style="display:flex;gap:7px;margin-top:10px">${btns.join('')}</div>`;
+}
+
+function filterVisitStage(stage, el) {
+  stageFilter = stage;
+  document.querySelectorAll('#visit-stage-pills .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderVisits();
+}
+
+function openAddVisit() {
+  document.getElementById('av-client').value='';
+  document.getElementById('av-phone').value='';
+  document.getElementById('av-property').value='';
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('av-date').value=today;
+  document.getElementById('av-time').value='10:00';
+  document.getElementById('av-agent').value='';
+  document.getElementById('add-visit-modal').hidden=false;
+}
+
+async function saveNewVisit() {
+  const client = document.getElementById('av-client').value.trim();
+  const phone  = document.getElementById('av-phone').value.trim();
+  const date   = document.getElementById('av-date').value;
+  if (!client||!phone||!date) { showToast('Fill required fields', true); return; }
+  const data = {
+    Client:client, Phone:phone,
+    Property: document.getElementById('av-property').value.trim(),
+    Date:date, Time: document.getElementById('av-time').value,
+    Agent: document.getElementById('av-agent').value,
+    Stage:'scheduled', CreatedBy:currentRole,
+    Month: date.slice(0,7),
+  };
+  const res = await apiPost({action:'addVisit', data});
+  if (!res) return;
+  closeModal('add-visit-modal');
+  showToast('Visit scheduled! ✅');
+  loadAll();
+}
+
+async function markVisitStage(id, stage) {
+  const res = await apiPost({action:'updateVisit', id, data:{Stage:stage}});
+  if (!res) return;
+  showToast(`Updated to ${stage}`);
+  loadAll();
+}
+
+function openOutcomeModal(id) {
+  const v = DATA.visits.find(x=>x.id==id);
+  if (!v) return;
+  document.getElementById('outcome-modal-body').innerHTML = `
+    <div style="font-size:17px;font-weight:700;margin-bottom:4px">📋 Visit Outcome</div>
+    <div style="font-size:13px;color:var(--fg3);margin-bottom:16px">${esc(v.client)} — ${esc(v.property)}</div>
+    <label class="form-label">Outcome</label>
+    <select id="outcome-select" class="form-select">
+      <option value="interested">Interested — follow up needed</option>
+      <option value="negotiation">In Negotiation</option>
+      <option value="closed">Closed Deal</option>
+      <option value="not_interested">Not Interested</option>
+    </select>
+    <label class="form-label">Notes / What happened</label>
+    <input id="outcome-note" class="form-input" type="text" placeholder="e.g. Client liked it, wants to check with family">
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button onclick="saveOutcome(${id})" style="flex:1;background:var(--gold);color:#0d1520;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer">Save Outcome</button>
+      <button onclick="closeModal('outcome-modal')" style="flex:0 0 80px;background:var(--surface2);color:var(--fg2);border:1px solid var(--border2);border-radius:10px;padding:12px;font-size:14px;cursor:pointer">Cancel</button>
+    </div>`;
+  document.getElementById('outcome-modal').hidden=false;
+}
+
+async function saveOutcome(id) {
+  const outcome = document.getElementById('outcome-select').value;
+  const note    = document.getElementById('outcome-note').value.trim();
+  const v = DATA.visits.find(x=>x.id==id);
+  // Update the visit
+  await apiPost({action:'updateVisit', id, data:{Stage:'outcome', Outcome:outcome, OutcomeNote:note}});
+  // If interested → create follow-up
+  if (outcome==='interested' && v) {
+    await apiPost({action:'addFollowUp', data:{
+      VisitID:id, Client:v.client, Phone:v.phone,
+      Property:v.property, Agent:v.agent, Note:note, Month:activeMonth,
+    }});
+  }
+  closeModal('outcome-modal');
+  showToast('Outcome saved ✅');
+  loadAll();
+}
+
+async function deleteVisit(id) {
+  if (!confirm('Delete this visit?')) return;
+  await apiPost({action:'deleteVisit', id});
+  showToast('Deleted');
+  loadAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// FOLLOW-UPS
+// ═══════════════════════════════════════════════════════
+function renderFollowUps() {
+  let items = DATA.followUps;
+  if (isAgent()) items = items.filter(f=>f.agent===agentKey());
+  const pending = items.filter(f=>!f.done);
+  const done    = items.filter(f=>f.done);
+  const list = fuTab==='pending' ? pending : done;
+
+  document.getElementById('fu-list').innerHTML = list.length
+    ? list.map(f=>fuCard(f)).join('')
+    : `<div class="empty"><div class="empty-icon">${fuTab==='pending'?'🎉':'📋'}</div>${fuTab==='pending'?'No pending follow-ups!':'No completed follow-ups'}</div>`;
+}
+
+function fuCard(f) {
+  return `<div class="fu-card">
+    <div class="fu-info">
+      <div class="fu-name">${esc(f.client)}</div>
+      <div class="fu-note">${esc(f.note||f.property)}</div>
+    </div>
+    ${!f.done ? `<button class="check-btn" onclick="markFUDone(${f.id})" title="Mark done">✓</button>` : ''}
+  </div>`;
+}
+
+function switchFuTab(tab, el) {
+  fuTab = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderFollowUps();
+}
+
+async function markFUDone(id) {
+  await apiPost({action:'updateFollowUp', id, data:{Done:true}});
+  showToast('Marked done ✅');
+  loadAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// DEALS
+// ═══════════════════════════════════════════════════════
+function renderDeals() {
+  const addBtn = document.getElementById('deal-add-btn');
+  addBtn.style.display = canFinance() ? 'flex' : 'none';
+
+  let deals = DATA.deals;
+  if (isAgent()) {
+    const ak = agentKey();
+    deals = deals.filter(d=>Number(d[`split${cap(ak)}`])>0);
+  }
+
+  const totalComm = deals.reduce((s,d)=>s+d.total,0);
+  const list = document.getElementById('deals-list');
+  if (!deals.length) { list.innerHTML = `<div class="empty"><div class="empty-icon">🤝</div>No closed deals this month</div>`; return; }
+
+  list.innerHTML = `
+    <div class="finance-grid" style="margin-bottom:12px">
+      <div class="finance-tile" style="background:var(--greenbg);border-color:var(--greenbdr)">
+        <div class="finance-amt" style="color:var(--green)">${deals.length}</div>
+        <div class="finance-label" style="color:var(--green)">Deals Closed</div>
+      </div>
+      <div class="finance-tile" style="background:var(--goldbg);border-color:var(--goldbdr)">
+        <div class="finance-amt" style="color:var(--gold2)">${fmt(totalComm)}</div>
+        <div class="finance-label" style="color:var(--gold2)">Total Commission</div>
+      </div>
+    </div>
+    ${deals.map(d=>dealCard(d)).join('')}`;
+}
+
+function dealCard(d) {
+  const ak = agentKey();
+  const myShare = ak ? Math.round(d.total*(d[`split${cap(ak)}`]||0)/100) : null;
+  const statusBadge = d.balanceStatus==='settled'
+    ? `<span class="badge b-settled">Settled</span>`
+    : `<span class="badge b-unsettled">Pending</span>`;
+  return `<div class="comm-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div>
+        <div style="font-weight:700;font-size:15px">${esc(d.client)}</div>
+        <div style="font-size:12px;color:var(--fg3);margin-top:2px">📍 ${esc(d.property)}</div>
+        <div style="font-size:12px;color:var(--fg3)">📅 ${d.date}</div>
+      </div>
+      ${statusBadge}
+    </div>
+    <div class="comm-row"><span>Owner Commission</span><span style="color:var(--green)">+${fmt(d.commOwner)}</span></div>
+    <div class="comm-row"><span>Client Commission</span><span style="color:var(--green)">+${fmt(d.commClient)}</span></div>
+    <div class="comm-row total"><span>Total</span><span>${fmt(d.total)}</span></div>
+    ${(isAdmin()||isLetha()) ? splitRows(d) : ''}
+    ${myShare!==null&&isAgent() ? `<div class="comm-row" style="margin-top:8px"><span>Your Share (${d[`split${cap(ak)}`]}%)</span><span style="color:var(--gold2);font-weight:700">${fmt(myShare)}</span></div>` : ''}
+    ${d.notes?`<div style="font-size:12px;color:var(--fg3);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">💬 ${esc(d.notes)}</div>`:''}
+    ${isAdmin()?`<div style="margin-top:10px"><button onclick="deleteDeal(${d.id})" style="background:var(--redbg);color:var(--red);border:1px solid var(--redbdr);border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit">🗑️ Delete</button></div>`:''}
+  </div>`;
+}
+
+function splitRows(d) {
+  const people = [{k:'Shine',s:d.splitShine},{k:'Letha',s:d.splitLetha},{k:'Madhu',s:d.splitMadhu},{k:'Josh',s:d.splitJosh}];
+  return people.filter(p=>p.s>0).map(p=>`
+    <div class="comm-row"><span>→ ${p.k} (${p.s}%)</span><span>${fmt(Math.round(d.total*p.s/100))}</span></div>`).join('');
+}
+
+function openAddDeal() {
+  ['d-client','d-phone','d-property','d-rent','d-comm-owner','d-comm-client','d-notes'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('d-split-shine').value='30';
+  document.getElementById('d-split-letha').value='10';
+  document.getElementById('d-split-madhu').value='40';
+  document.getElementById('d-split-josh').value='0';
+  document.getElementById('d-status').value='settled';
+  updateDealTotal();
+  document.getElementById('add-deal-modal').hidden=false;
+  ['d-comm-owner','d-comm-client'].forEach(id=>{
+    document.getElementById(id).oninput=updateDealTotal;
+  });
+}
+function updateDealTotal() {
+  const o=Number(document.getElementById('d-comm-owner').value)||0;
+  const c=Number(document.getElementById('d-comm-client').value)||0;
+  document.getElementById('d-total-preview').textContent=fmt(o+c);
+}
+
+async function saveNewDeal() {
+  const client = document.getElementById('d-client').value.trim();
+  const property = document.getElementById('d-property').value.trim();
+  if (!client||!property) { showToast('Fill required fields', true); return; }
+  const today = new Date();
+  const months2=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const data = {
+    Date:`${months2[today.getMonth()]} ${today.getDate()} ${today.getFullYear()}`,
+    Client:client, Phone:document.getElementById('d-phone').value.trim(),
+    Property:property, Rent:Number(document.getElementById('d-rent').value)||0,
+    CommOwner:Number(document.getElementById('d-comm-owner').value)||0,
+    CommClient:Number(document.getElementById('d-comm-client').value)||0,
+    SplitShine:Number(document.getElementById('d-split-shine').value)||0,
+    SplitLetha:Number(document.getElementById('d-split-letha').value)||0,
+    SplitMadhu:Number(document.getElementById('d-split-madhu').value)||0,
+    SplitJosh:Number(document.getElementById('d-split-josh').value)||0,
+    BalanceStatus:document.getElementById('d-status').value,
+    Notes:document.getElementById('d-notes').value.trim(),
+    Month:activeMonth,
+  };
+  const res = await apiPost({action:'addDeal', data});
+  if (!res) return;
+  closeModal('add-deal-modal');
+  showToast('Deal recorded! 🤝');
+  loadAll();
+}
+
+async function deleteDeal(id) {
+  if (!confirm('Delete this deal?')) return;
+  await apiPost({action:'deleteDeal', id});
+  showToast('Deleted');
+  loadAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// FINANCE
+// ═══════════════════════════════════════════════════════
+function renderFinance() {
+  document.getElementById('finance-add-btn').style.display = canFinance() ? 'flex' : 'none';
+
+  if (isAgent()) { renderAgentFinance(); return; }
+
+  const deals    = DATA.deals;
+  const expenses = DATA.expenses;
+  const income   = DATA.income;
+
+  const totalComm = deals.reduce((s,d)=>s+d.total,0);
+  const totalOps  = expenses.reduce((s,e)=>s+Number(e.Amount||e.amount||0),0);
+  const totalInc  = income.reduce((s,i)=>s+Number(i.Amount||i.amount||0),0);
+  const totalRevenue = totalComm + totalInc;
+  const staffCosts = ['letha','madhu','josh'].reduce((s,k)=>s+staffTotal(k),0);
+  const totalExpenses = totalOps + staffCosts;
+  const profit = totalRevenue - totalExpenses;
+
+  document.getElementById('finance-content').innerHTML = `
+    <div class="finance-grid">
+      <div class="finance-tile" style="background:var(--greenbg);border-color:var(--greenbdr)">
+        <div class="finance-amt" style="color:var(--green)">${fmt(totalRevenue)}</div>
+        <div class="finance-label" style="color:var(--green)">Revenue</div>
+      </div>
+      <div class="finance-tile" style="background:var(--redbg);border-color:var(--redbdr)">
+        <div class="finance-amt" style="color:var(--red)">${fmt(totalExpenses)}</div>
+        <div class="finance-label" style="color:var(--red)">Expenses</div>
+      </div>
+      <div class="finance-tile" style="background:var(--goldbg);border-color:var(--goldbdr);grid-column:1/-1">
+        <div class="finance-amt" style="color:${profit>=0?'var(--green)':'var(--red)'}">${fmt(profit)}</div>
+        <div class="finance-label" style="color:var(--gold2)">Net Profit</div>
+      </div>
+    </div>
+
+    <!-- Revenue breakdown -->
+    <div class="card" style="margin-bottom:10px">
+      <div class="section-label">Revenue Breakdown</div>
+      <div class="comm-row"><span>Brokerage (deals)</span><span style="color:var(--green)">+${fmt(totalComm)}</span></div>
+      <div class="comm-row"><span>Other Income</span><span style="color:var(--green)">+${fmt(totalInc)}</span></div>
+      <div class="comm-row total"><span>Total Revenue</span><span>${fmt(totalRevenue)}</span></div>
+    </div>
+
+    <!-- Staff pay -->
+    <div class="card" style="margin-bottom:10px">
+      <div class="section-label">Staff Pay</div>
+      ${['letha','madhu','josh'].map(k => {
+        const p = STAFF_PAY[k]||{};
+        return `<div class="comm-row">
+          <span>${cap(k)}</span>
+          <span style="color:var(--red)">−${fmt(staffTotal(k))}</span>
+        </div>`;
+      }).join('')}
+      <div class="comm-row total"><span>Total Staff</span><span>−${fmt(staffCosts)}</span></div>
+    </div>
+
+    <!-- Staff pay breakdown detail -->
+    <div style="margin-bottom:10px">
+      ${['letha','madhu','josh'].map(k=>{
+        const p=STAFF_PAY[k]||{};
+        return `<div class="card" style="margin-bottom:8px">
+          <div style="font-weight:700;font-size:14px;margin-bottom:8px">👤 ${cap(k)}'s Pay</div>
+          <div class="comm-row"><span>Salary</span><span>${fmt(p.salary||0)}</span></div>
+          ${p.rent_allow?`<div class="comm-row"><span>Rent Allowance</span><span>${fmt(p.rent_allow)}</span></div>`:''}
+          ${p.petrol_allow?`<div class="comm-row"><span>Petrol Allowance</span><span>${fmt(p.petrol_allow)}</span></div>`:''}
+          <div class="comm-row total"><span>Total</span><span>${fmt(staffTotal(k))}</span></div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- Ops expenses -->
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="section-label" style="margin-bottom:0">Operating Expenses</div>
+        ${isAdmin()?`<button onclick="openAddExpense('expense')" style="background:none;border:none;color:var(--gold2);font-size:12px;cursor:pointer;font-family:inherit">＋ Add</button>`:''}
+      </div>
+      ${expenses.length ? expenses.map(e=>`
+        <div class="comm-row">
+          <div>
+            <div style="font-size:13px">${esc(e.Desc||e.desc||'')}</div>
+            <div style="font-size:11px;color:var(--fg3)">${e.Category||e.category||''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="color:var(--red)">−${fmt(e.Amount||e.amount||0)}</span>
+            ${isAdmin()?`<button onclick="deleteExpense(${e.ID||e.id})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px">×</button>`:''}
+          </div>
+        </div>`).join('')
+      : '<div style="font-size:13px;color:var(--fg3);padding:4px 0">No expenses recorded</div>'}
+    </div>
+
+    <!-- Other income -->
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="section-label" style="margin-bottom:0">Other Income</div>
+        ${isAdmin()?`<button onclick="openAddExpense('income')" style="background:none;border:none;color:var(--gold2);font-size:12px;cursor:pointer;font-family:inherit">＋ Add</button>`:''}
+      </div>
+      ${income.length ? income.map(i=>`
+        <div class="comm-row">
+          <div>
+            <div style="font-size:13px">${esc(i.Desc||i.desc||'')}</div>
+            <div style="font-size:11px;color:var(--fg3)">${i.Category||i.category||''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="color:var(--green)">+${fmt(i.Amount||i.amount||0)}</span>
+            ${isAdmin()?`<button onclick="deleteIncome(${i.ID||i.id})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px">×</button>`:''}
+          </div>
+        </div>`).join('')
+      : '<div style="font-size:13px;color:var(--fg3);padding:4px 0">No other income recorded</div>'}
+    </div>`;
+}
+
+function renderAgentFinance() {
+  const ak = agentKey();
+  const deals = DATA.deals.filter(d=>Number(d[`split${cap(ak)}`])>0);
+  const myComm = deals.reduce((s,d)=>s+Math.round(d.total*(d[`split${cap(ak)}`]||0)/100),0);
+  const pay = STAFF_PAY[ak]||{};
+  document.getElementById('finance-content').innerHTML = `
+    <div class="card" style="margin-bottom:10px">
+      <div class="section-label">Your Pay — ${cap(ak)}</div>
+      <div class="comm-row"><span>Salary</span><span>${fmt(pay.salary||0)}</span></div>
+      ${pay.rent_allow?`<div class="comm-row"><span>Rent Allowance</span><span>${fmt(pay.rent_allow)}</span></div>`:''}
+      ${pay.petrol_allow?`<div class="comm-row"><span>Petrol Allowance</span><span>${fmt(pay.petrol_allow)}</span></div>`:''}
+      <div class="comm-row total"><span>Total Fixed Pay</span><span>${fmt(staffTotal(ak))}</span></div>
+    </div>
+    ${deals.length?`
+    <div class="card">
+      <div class="section-label">Commission — ${monthLabel(activeMonth)}</div>
+      ${deals.map((d,i)=>`
+        <div class="comm-row">
+          <div>
+            <div style="font-size:13px">${esc(d.client)}</div>
+            <div style="font-size:11px;color:var(--fg3)">${d.date}</div>
+          </div>
+          <span style="color:var(--gold2);font-weight:700">${fmt(Math.round(d.total*(d[`split${cap(ak)}`]||0)/100))}</span>
+        </div>`).join('')}
+      <div class="comm-row total"><span>Total Commission</span><span>${fmt(myComm)}</span></div>
+    </div>`:'<div class="empty"><div class="empty-icon">💰</div>No commissions this month</div>'}`;
+}
+
+function openAddExpense(preType) {
+  document.getElementById('e-desc').value='';
+  document.getElementById('e-amount').value='';
+  document.getElementById('e-cat').value='Marketing';
+  document.getElementById('e-type').value=preType||'expense';
+  document.getElementById('expense-modal-title').textContent=preType==='income'?'Add Income':'Add Expense';
+  document.getElementById('add-expense-modal').hidden=false;
+}
+
+async function saveExpense() {
+  const desc = document.getElementById('e-desc').value.trim();
+  const amount = Number(document.getElementById('e-amount').value)||0;
+  if (!desc) { showToast('Enter a description', true); return; }
+  const type = document.getElementById('e-type').value;
+  const today = new Date();
+  const months2=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const data = { Desc:desc, Amount:amount, Category:document.getElementById('e-cat').value, Date:`${months2[today.getMonth()]} ${today.getDate()}`, Month:activeMonth };
+  const res = await apiPost({action: type==='income'?'addIncome':'addExpense', data});
+  if (!res) return;
+  closeModal('add-expense-modal');
+  showToast('Saved ✅');
+  loadAll();
+}
+
+async function deleteExpense(id) {
+  if (!confirm('Delete this expense?')) return;
+  await apiPost({action:'deleteExpense', id});
+  showToast('Deleted');
+  loadAll();
+}
+
+async function deleteIncome(id) {
+  if (!confirm('Delete this income entry?')) return;
+  await apiPost({action:'deleteIncome', id});
+  showToast('Deleted');
+  loadAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// ROLE SWITCHER
+// ═══════════════════════════════════════════════════════
+function openSettings() {
+  const current = WEB_APP_URL || (DEMO_MODE ? 'Demo mode' : 'Not connected');
+  document.getElementById('settings-current-url').textContent = current.length > 50 ? current.slice(0,50)+'…' : current;
+  document.getElementById('settings-url').value = WEB_APP_URL || '';
+  document.getElementById('settings-modal').hidden = false;
+}
+function applySettings() {
+  const url = document.getElementById('settings-url').value.trim();
+  if (!url || (!url.includes('script.google.com') && !url.includes('script.googleusercontent.com'))) { showToast('Enter a valid Apps Script URL', true); return; }
+  WEB_APP_URL = url;
+  DEMO_MODE = false;
+  try { localStorage.setItem('rxcrm_web_app_url', url); localStorage.removeItem('rxcrm_demo_mode'); } catch(e){}
+  closeModal('settings-modal');
+  setSyncOk();
+  showToast('Connected to Google Sheet ✅');
+  loadAll();
+}
+function clearSettings() {
+  WEB_APP_URL = '';
+  DEMO_MODE = true;
+  try { localStorage.removeItem('rxcrm_web_app_url'); localStorage.setItem('rxcrm_demo_mode','1'); } catch(e){}
+  closeModal('settings-modal');
+  document.getElementById('sync-dot').className = 'sync-dot error';
+  document.getElementById('sync-label').textContent = 'Demo';
+  showToast('Disconnected — using demo data');
+  loadAll();
+}
+function openRoleSwitcher() {
+  document.getElementById('role-opts').innerHTML = ROLES.map(r => `
+    <div class="role-opt${r.id===currentRole?' selected':''}" onclick="switchRole('${r.id}')">
+      <div class="role-icon" style="background:${r.bg}">${r.icon}</div>
+      <div>
+        <div class="role-name">${r.name}</div>
+        <div class="role-desc">${r.label} — ${r.desc}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('role-overlay').hidden=false;
+}
+function closeRoleSwitcher() { document.getElementById('role-overlay').hidden=true; }
+function switchRole(id) {
+  currentRole=id;
+  const role=getRole();
+  const chip=document.getElementById('role-chip-btn');
+  chip.textContent=role.label==='Admin'?'Admin':role.name;
+  chip.style.background=role.bg;
+  chip.style.color=role.color;
+  chip.style.borderColor=role.color+'50';
+  closeRoleSwitcher();
+  loadAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError?' error-toast':'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.className='toast',3000);
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function cap(s) { return s?s.charAt(0).toUpperCase()+s.slice(1):''; }
+function closeModal(id) { document.getElementById(id).hidden=true; }
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+function initApp() {
+  updateMonthLabels();
+  // Set today's date in dashboard
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months2=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now=new Date();
+  document.getElementById('dash-date').textContent=`${days[now.getDay()]}, ${now.getDate()} ${months2[now.getMonth()]} ${now.getFullYear()} · Ernakulam`;
+  loadAll();
+}
+
+// Start
+checkConfig();
+</script>
+
+</body>
+</html>
